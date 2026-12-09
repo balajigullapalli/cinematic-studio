@@ -6,12 +6,14 @@ function layer(){let c=R.pool[R.pi];if(!c){c=document.createElement('canvas');R.
 const _h=n=>{const s=Math.sin(n*127.1+311.7)*43758.5453;return s-Math.floor(s)};
 function vnoise(t){const i=Math.floor(t),f=t-i,u=f*f*(3-2*f);return lerp(_h(i),_h(i+1),u)}
 function fadeMul(c,l){let f=1;if(c.fadeIn>0)f*=clamp(l/c.fadeIn,0,1);if(c.fadeOut>0)f*=clamp((c.dur-l)/c.fadeOut,0,1);return f}
-const KB={in:'Slow zoom in',out:'Slow zoom out',left:'Pan left',right:'Pan right',up:'Tilt up',down:'Tilt down',diag:'Diagonal drift',pushin:'Cinematic push-in',pullout:'Cinematic pull-out',parallax:'Parallax drift (simulated)'};
+const KB={in:'Slow zoom in',out:'Slow zoom out',left:'Pan left',right:'Pan right',up:'Tilt up',down:'Tilt down',diag:'Diagonal drift',pushin:'Cinematic push-in',pullout:'Cinematic pull-out',parallax:'Parallax drift (simulated)',subject:'Push to subject (auto)',depth:'3D depth — subject pops out (AI)'};
 function kbState(c,l){if(!c.kb)return{s:1,x:0,y:0,sh:0};const p=(EASE[c.kb.ease||'easeInOut']||ez)(clamp(l/c.dur,0,1)),a=c.kb.amt??.15;
  switch(c.kb.preset){case'in':return{s:1+a*p,x:0,y:0};case'out':return{s:1+a*(1-p),x:0,y:0};case'left':return{s:1+a,x:a/2*(1-2*p),y:0};case'right':return{s:1+a,x:-a/2*(1-2*p),y:0};
  case'up':return{s:1+a,x:0,y:a/2*(1-2*p)};case'down':return{s:1+a,x:0,y:-a/2*(1-2*p)};case'diag':return{s:1+a*(.5+.5*p),x:a/4*(1-2*p),y:a/6*(1-2*p)};
  case'pushin':return{s:1+a*EASE.smooth(clamp(l/c.dur,0,1)),x:0,y:0};case'pullout':return{s:1+a*(1-EASE.smooth(clamp(l/c.dur,0,1))),x:0,y:0};
- case'parallax':return{s:1+a,x:a/2*(1-2*p),y:0,sh:(1-2*p)*a*.25};default:return{s:1,x:0,y:0}}}
+ case'parallax':return{s:1+a,x:a/2*(1-2*p),y:0,sh:(1-2*p)*a*.25};
+ case'subject':case'depth':{const fx=c.kb.fx??.5,fy=c.kb.fy??.5,q=EASE.smooth(clamp(l/c.dur,0,1)),s=1+a*(c.kb.rev?1-q:q);return{s,x:-(fx-.5)*(s-1),y:-(fy-.5)*(s-1)}}
+ case'tiltUp':return{s:1+a,x:0,y:-a/2*(1-2*p)};case'tiltDown':return{s:1+a,x:0,y:a/2*(1-2*p)};default:return{s:1,x:0,y:0}}}
 function hasMotion(c){return ['x','y','scale','rot'].some(k=>c.kf[k]&&c.kf[k].length>1)||!!c.kb||c.fx.shake>0}
 function stabAt(c,l){const s=c.stab;if(!s||!s.length)return[0,0];if(l<=s[0].t)return[s[0].dx,s[0].dy];for(let i=0;i<s.length-1;i++)if(l<s[i+1].t){const u=(l-s[i].t)/(s[i+1].t-s[i].t);return[lerp(s[i].dx,s[i+1].dx,u),lerp(s[i].dy,s[i+1].dy,u)]}const L=s[s.length-1];return[L.dx,L.dy]}
 function maskOffset(c,l){const t=c.mask&&c.mask.trk;if(!t||!t.length)return[0,0];if(l<=t[0].t)return[t[0].dx,t[0].dy];for(let i=0;i<t.length-1;i++)if(l<t[i+1].t){const u=(l-t[i].t)/(t[i+1].t-t[i].t);return[lerp(t[i].dx,t[i+1].dx,u),lerp(t[i].dy,t[i+1].dy,u)]}const L=t[t.length-1];return[L.dx,L.dy]}
@@ -51,7 +53,7 @@ function drawClipLayer(c,t,bypass){const L=layer(),x=L.getContext('2d'),k=L.widt
  if(c.fx.shake>0){const s=c.fx.shake;ox+=(vnoise(t*7+1)-.5)*s*70;oy+=(vnoise(t*7+9)-.5)*s*70;rot+=(vnoise(t*5+3)-.5)*s*2.5}
  if(c.fx.beatZoom>0){const b=lastBeat(t);if(b!=null){const isDown=R.bt.down.some(d=>Math.abs(d-b)<.01);sc*=1+c.fx.beatZoom*(isDown?.14:.08)*Math.exp(-(t-b)*9)}}
  if(c.stab&&c.stab.length){const o=stabAt(c,l);ox+=o[0]*P.w;oy+=o[1]*P.h;sc*=1+(c.stabZoom??.08)}
- if(!bypass)R.rects.set(c.id,{cx:P.w/2+ox,cy:P.h/2+oy,rot,s:sc,sx:an.sx*(c.flipX?-1:1),lx:0,ly:0,w:dw,h:dh,kind:c.kind});
+ const rect={cx:P.w/2+ox,cy:P.h/2+oy,rot,s:sc,sx:an.sx*(c.flipX?-1:1),lx:0,ly:0,w:dw,h:dh,kind:c.kind,crop:[cl,ct,fw,fh]};L._rect=rect;L._clip=c;L._t=t;if(!bypass)R.rects.set(c.id,rect);
  const U=gradeU(c,l,bypass);let img=src.el,iw=src.w,ih=src.h;
  if(GLR.ok){const pw=Math.max(2,Math.min(src.w,Math.round(dw/fw*sc*k),4096)),ph=Math.max(2,Math.min(src.h,Math.round(dh/fh*sc*k),4096));const r=GLR.render(src.el,pw,ph,U,t);if(r){img=r;iw=pw;ih=ph}}
  else if(!U.bypass){x.filter=`brightness(${Math.pow(2,U.exp||0)}) contrast(${1+(U.con||0)}) saturate(${1+(U.sat||0)}) hue-rotate(${U.hue||0}deg)`}
@@ -64,6 +66,10 @@ function drawClipLayer(c,t,bypass){const L=layer(),x=L.getContext('2d'),k=L.widt
  if(!bypass&&U.bloom>0){x.globalCompositeOperation='screen';x.globalAlpha=alpha*Math.min(1,U.bloom*1.2);x.filter=`brightness(.85) contrast(1.9) blur(${22*k}px)`;blit(x,-dw/2,-dh/2,dw,dh)}
  if(!bypass&&U.halation>0){x.globalCompositeOperation='screen';x.globalAlpha=alpha*Math.min(1,U.halation);x.filter=`contrast(2.2) brightness(.7) blur(${9*k}px) sepia(1) saturate(6) hue-rotate(-28deg)`;blit(x,-dw/2,-dh/2,dw,dh)}
  x.restore();x.filter='none';x.globalCompositeOperation='source-over';
+ if(!bypass&&c.kb&&c.kb.preset==='depth'){const sm=subjMaskFor(c,t);if(sm){const fx=c.kb.fx??.5,fy=c.kb.fy??.5,q=EASE.smooth(clamp(l/c.dur,0,1)),z=1+(c.kb.amt??.15)*.45*(c.kb.rev?1-q:q),px=((fx-cl)/fw-.5)*dw,py=((fy-ct)/fh-.5)*dh;
+  const T=layer(),u=T.getContext('2d');u.setTransform(1,0,0,1,0,0);u.clearRect(0,0,T.width,T.height);u.setTransform(k,0,0,k,0,0);u.translate(P.w/2+ox,P.h/2+oy);if(rot)u.rotate(rot*Math.PI/180);u.scale(sc*(c.flipX?-1:1),sc*(c.flipY?-1:1));u.translate(px,py);u.scale(z,z);u.translate(-px,-py);
+  blit(u,-dw/2,-dh/2,dw,dh);u.globalCompositeOperation='destination-in';u.drawImage(sm,cl*sm.width,ct*sm.height,fw*sm.width,fh*sm.height,-dw/2,-dh/2,dw,dh);u.setTransform(1,0,0,1,0,0);u.globalCompositeOperation='source-over';
+  x.save();x.globalAlpha=alpha;x.shadowColor='rgba(0,0,0,.35)';x.shadowBlur=24*k*(z-1)*8;x.drawImage(T,0,0);x.restore()}}
  if(!bypass)drawOverlays(x,c,t,l,k);
  if(!bypass&&!S.fxBypass&&c.stack&&c.stack.length)applyStack(L,c,t);
  if(c.mask&&c.mask.role!=='subject'&&!bypass){x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation=c.mask.invert?'destination-out':'destination-in';drawMaskShape(x,c,l,L.width,L.height);x.restore()}

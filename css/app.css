@@ -285,3 +285,13 @@ button.big{padding:10px 16px;font-size:14px}
 .stkH .grip{cursor:grab;color:var(--mut,#889);font-size:11px;letter-spacing:-2px}
 .stkH .mini{min-width:24px;height:24px;padding:0 6px}
 .stkB{padding:4px 8px 8px;border-top:1px solid var(--line)}
+
+.acTop{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px}.acTop label{display:block;margin-bottom:4px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button.on{background:var(--acc,#6cf);color:#000}
+.acOpts{gap:12px;margin:6px 0 10px}.acOpts label{display:flex;gap:5px;align-items:center}
+.acProg .bar{height:6px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 4px}.acProg .bar i{display:block;height:100%;background:linear-gradient(90deg,#6cf,#c6f)}
+.acList{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.acRow{display:grid;grid-template-columns:auto minmax(160px,1.2fr) auto 2fr;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px}
+.acName{display:flex;flex-direction:column;min-width:0}.acName b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acPal{display:flex;gap:2px}.acPal i{width:14px;height:22px;border-radius:3px;display:block}
+.acWhy{color:var(--txt2,#bbc)}
