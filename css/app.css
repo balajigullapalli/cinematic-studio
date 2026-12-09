@@ -295,3 +295,4 @@ button.big{padding:10px 16px;font-size:14px}
 .acName{display:flex;flex-direction:column;min-width:0}.acName b{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .acPal{display:flex;gap:2px}.acPal i{width:14px;height:22px;border-radius:3px;display:block}
 .acWhy{color:var(--txt2,#bbc)}
+.sfxg .li{font-size:12px;padding:6px 8px}.sfxg [data-sfxadd]{font-size:16px;padding:0 4px;color:var(--acc,#6cf)}

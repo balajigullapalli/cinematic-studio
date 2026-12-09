@@ -34,7 +34,7 @@ function bindAll(){
  document.addEventListener('dblclick',e=>{const cv=e.target.closest('canvas[data-wheel]');if(cv){const c=sel1();if(!c)return;snap();for(const s of selClips())if(s.grade)s.grade[cv.dataset.wheel]={x:0,y:0,l:0};changed();return}
   if(e.target.id==='curveEd')edPtr(e.target,e,'curve');if(e.target.id==='rampEd')edPtr(e.target,e,'ramp');const tn=e.target.closest('[data-tk="rename"]');if(tn&&S.mode==='pro'){const t=trackById(tn.dataset.id);openModal('Rename track',`<input type="text" id="trkName" value="${esc(t.name)}">`,`<button id="cfNo">Cancel</button><button class="pri" id="trkOk" data-id="${t.id}">Rename</button>`,false)}});
  // inspector inputs
- const IB=$('#ibody');stackWire(IB);IB.addEventListener('input',inspInput);IB.addEventListener('change',e=>{inspInput(e);S._editing=false;const c=sel1();if(c&&e.target.dataset.bind==='kb.preset')renderInsp();if(e.target.matches('select[data-bind],input[type=checkbox][data-bind],select[data-act-input],[data-pset]'))renderInsp();drawTimeline()});
+ const IB=$('#ibody');stackWire(IB);audioToolsWire(IB);IB.addEventListener('input',inspInput);IB.addEventListener('change',e=>{inspInput(e);S._editing=false;const c=sel1();if(c&&e.target.dataset.bind==='kb.preset')renderInsp();if(e.target.matches('select[data-bind],input[type=checkbox][data-bind],select[data-act-input],[data-pset]'))renderInsp();drawTimeline()});
  IB.addEventListener('pointerdown',e=>{const w=e.target.closest('canvas[data-wheel]');if(w){snap();S.wheelDrag=w;wheelPtr(e,w);w.setPointerCapture(e.pointerId);emit('wheels');return}if(e.target.id==='curveEd'){edPtr(e.target,e,'curve');emit('curves')}if(e.target.id==='rampEd'){edPtr(e.target,e,'ramp');emit('ramp')}if(e.target.id==='kfEd')edPtr(e.target,e,'kf')});
  IB.addEventListener('pointermove',e=>{if(S.wheelDrag){wheelPtr(e,S.wheelDrag);return}if(S.edDrag){const cv=S.edDrag.type==='curve'?$('#curveEd'):S.edDrag.type==='ramp'?$('#rampEd'):$('#kfEd');if(cv)edMove(cv,e)}});
  window.addEventListener('pointerup',()=>{if(S.wheelDrag||S.edDrag){S.wheelDrag=null;S.edDrag=null;changed({insp:false})}});
@@ -92,6 +92,7 @@ function globalClick(e){const T=e.target;const q=s=>T.closest(s);let b;
  if(b=q('#trkOk')){const t=trackById(b.dataset.id);snap();t.name=$('#trkName').value||t.name;closeModal();renderHeads();changed();return}
  if(b=q('[data-show]')){highlight(b.dataset.show);return}
  if(b=q('[data-q]')){ask(b.dataset.q);return}
+ if(b=q('[data-sfx]')){const k=b.dataset.sfx;if(e.shiftKey||e.target.closest('[data-sfxadd]'))addSfx(k);else previewSfx(k);return}
  if(b=q('[data-ai]')){const k=b.dataset.ai;if(k==='ask')return openAsst();if(k==='wizard')return openWizard();if(k==='auto')return openAuto();openAsst();runSuggestion(k);return}
  if(b=q('[data-lesson]')){S.lesson=b.dataset.lesson;renderAcademy();return}
  if(b=q('[data-practice]')){const L=LESSONS.find(l=>l.id===b.dataset.practice);S.practice=L.id;closeModal();if(L.sh)setTimeout(()=>highlight(L.sh),150);toast(`Practice: ${L.pt}`,6000);return}
