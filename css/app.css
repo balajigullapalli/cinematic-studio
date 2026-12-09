@@ -270,3 +270,10 @@ button.big{padding:10px 16px;font-size:14px}
 @media (max-width:640px){#rail{width:48px}#main{grid-template-columns:48px 0 minmax(0,1fr) 0}#lib{left:48px;width:calc(100vw - 48px)}#pname{width:110px}#bKeys,#bSave,#modeSeg{display:none}#rulerRow,#tracksRow,#hscroll{grid-template-columns:96px minmax(0,1fr)}.th2 .tn small{display:none}#transport select,#bGuides,#bCmp,#vu{display:none}#coach{width:min(330px,92vw)}}
 
 @media (prefers-reduced-motion:reduce){.hl{animation:none;outline:2px solid var(--acc)}}
+
+#tpick .tile{position:relative}
+#tpick .tile .fav{position:absolute;top:4px;right:6px;font-size:13px;color:rgba(255,255,255,.35);cursor:pointer;text-shadow:0 1px 3px #000;opacity:0;transition:opacity .15s}
+#tpick .tile:hover .fav,#tpick .tile .fav.on{opacity:1}#tpick .tile .fav.on{color:#ffc04d}
+#tpick .tpctl{border-top:1px solid var(--line)}#tpick .tpctl select{max-width:120px}
+#tpick .tpwarn{margin:0 14px 6px;padding:8px 10px;border-radius:8px;background:rgba(255,170,40,.1);border:1px solid rgba(255,170,40,.35);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#tpick .seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}#tpick .seg button{border:0;border-radius:0}#tpick .seg button.on{background:var(--acc,#6cf);color:#000}

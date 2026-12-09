@@ -97,5 +97,13 @@ for(const k of['push','whip','maskReveal','cam3d','motionBlur','dirBlur','parall
 for(const[cat,ks]of Object.entries(TCAT))for(const k of ks)if(TRANS[k])TRANS[k].cat=cat;
 for(const k in TRANS)if(!TRANS[k].cat)TRANS[k].cat='Advanced';
 const TCATS=Object.keys(TCAT);
-function runTrans(ctx,A,B,p,tr,c){const T=TRANS[tr.type]||TRANS.cross;const F=T.base?TRANS[T.base]:T;try{F.f(ctx,A,B,p,{int:tr.int??1,dir:T.fdir||tr.dir||'left',resolved:tr.resolved},c)}catch(e){console.warn(e);ctx.drawImage(p<.5?A:B,0,0)}}
+const SAL={cv:null,cache:new Map()};
+function subjectPoint(L,key){if(key&&SAL.cache.has(key))return SAL.cache.get(key);if(!SAL.cv){SAL.cv=document.createElement('canvas');SAL.cv.width=32;SAL.cv.height=18}const x=SAL.cv.getContext('2d',{willReadFrequently:true});x.drawImage(L,0,0,32,18);const d=x.getImageData(0,0,32,18).data;let mr=0,mg=0,mb=0;for(let i=0;i<d.length;i+=4){mr+=d[i];mg+=d[i+1];mb+=d[i+2]}const n=d.length/4;mr/=n;mg/=n;mb/=n;let sx=0,sy=0,sw=0;
+ for(let j=0;j<18;j++)for(let i=0;i<32;i++){const k=(j*32+i)*4,r=d[k],g=d[k+1],b=d[k+2],mx=Math.max(r,g,b),mn=Math.min(r,g,b),sat=mx?(mx-mn)/mx:0,con=Math.abs(r-mr)+Math.abs(g-mg)+Math.abs(b-mb),cb=1-Math.hypot((i-15.5)/16,(j-8.5)/9)*.6,w=Math.pow((con/255+sat*.6)*cb,2);sx+=w*i;sy+=w*j;sw+=w}
+ const nx=sw?clamp((sx/sw+.5)/32*.7+.15,.1,.9):.5,ny=sw?clamp((sy/sw+.5)/18*.7+.15,.1,.9):.5,r={x:nx*L.width,y:ny*L.height,nx,ny};if(key){if(SAL.cache.size>400)SAL.cache.clear();SAL.cache.set(key,r)}return r}
+function clipMaskLayer(c,t){if(!c||!c.mask)return null;const T=layer(),x=T.getContext('2d');x.clearRect(0,0,T.width,T.height);drawMaskShape(x,c,t-c.start,T.width,T.height);return T}
+function runTrans(ctx,A,B,p,tr,c){const T=TRANS[tr.type]||TRANS.cross;const F=T.base?TRANS[T.base]:T;if(tr.ease&&EASE[tr.ease]&&tr.ease!=='hold')p=clamp(EASE[tr.ease](p),0,1);
+ const o={int:tr.int??1,dir:T.fdir||tr.dir||'left',resolved:tr.resolved,seed:c?(c.id||'').length*7.3:1.7};
+ try{const pa=c&&typeof prevAdj==='function'?prevAdj(c):null,kA=pa?pa.id+':'+Math.round(c.start*4):null,kB=c?c.id+':'+Math.round(c.start*4):null;const sA=subjectPoint(A,kA),sB=subjectPoint(B,kB);o.sA=sA;o.sB=sB;o.sAn={x:sA.nx,y:sA.ny};o.sBn={x:sB.nx,y:sB.ny};if(c){const t=c.start+p*tr.dur;o.mB=clipMaskLayer(c,t);o.mA=clipMaskLayer(pa,t)}}catch(e){}
+ try{F.f(ctx,A,B,p,o,c)}catch(e){console.warn(tr.type,e);ctx.drawImage(p<.5?A:B,0,0)}}
 
