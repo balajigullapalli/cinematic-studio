@@ -92,6 +92,7 @@ function globalClick(e){const T=e.target;const q=s=>T.closest(s);let b;
  if(b=q('#trkOk')){const t=trackById(b.dataset.id);snap();t.name=$('#trkName').value||t.name;closeModal();renderHeads();changed();return}
  if(b=q('[data-show]')){highlight(b.dataset.show);return}
  if(b=q('[data-q]')){ask(b.dataset.q);return}
+ if(b=q('[data-pack]')){addPack(b.dataset.pack);return}if(b=q('[data-capopen]')){openCaptions();return}
  if(b=q('[data-sfx]')){const k=b.dataset.sfx;if(e.shiftKey||e.target.closest('[data-sfxadd]'))addSfx(k);else previewSfx(k);return}
  if(b=q('[data-ai]')){const k=b.dataset.ai;if(k==='ask')return openAsst();if(k==='wizard')return openWizard();if(k==='auto')return openAuto();openAsst();runSuggestion(k);return}
  if(b=q('[data-lesson]')){S.lesson=b.dataset.lesson;renderAcademy();return}
