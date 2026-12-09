@@ -64,8 +64,8 @@ function bindAll(){
  window.addEventListener('drop',e=>{if(e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files.length&&!e.target.closest('#tlwrap')){e.preventDefault();importFiles(e.dataTransfer.files)}const dz=$('#dropZone');if(dz)dz.classList.remove('over')});
  $('#mX').onclick=()=>{if(S.exporting)return;closeModal()};$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&!S.exporting)closeModal()});
  $('#mBody').addEventListener('change',e=>{const w=e.target.closest('[data-wsel]');if(w){w.checked?WZ.sel.add(w.dataset.wsel):WZ.sel.delete(w.dataset.wsel);renderWizard()}const m=e.target.closest('[data-wmus]');if(m){WZ.music=m.dataset.wmus;}const o=e.target.closest('[data-wopt]');if(o)WZ.opts[o.dataset.wopt]=o.checked;
-  const x=e.target.closest('[data-xo]');if(x){XO[x.dataset.xo]=x.dataset.xo==='fmt'?x.value:+x.value;XO.preset='custom';renderExport()}});
- $('#mBody').addEventListener('input',e=>{const x=e.target.closest('[data-xo="vb"]');if(x){XO.vb=+x.value;x.nextElementSibling.textContent=XO.vb+' Mbps'}if(e.target.id==='wzTitle')WZ.title=e.target.value});
+  const x=e.target.closest('[data-xo]');if(x&&x.dataset.xo!=='vb'){setExportOpt(x.dataset.xo,x.value)}});
+ $('#mBody').addEventListener('input',e=>{const x=e.target.closest('[data-xo="vb"]');if(x){XO.vb=+x.value;XO.vbManual=true;XO.preset='custom';x.nextElementSibling.textContent=XO.vb+' Mbps'}if(e.target.id==='wzTitle')WZ.title=e.target.value});
  new ResizeObserver(()=>{resizeStage();drawTimeline()}).observe($('#viewer'));addEventListener('resize',()=>{resizeStage();drawTimeline()});
  document.addEventListener('keydown',onKey)}
 function inspInput(e){const t=e.target;const c=sel1();if(t.dataset.pset!==undefined){const k=t.dataset.pset;if(e.type!=='change'&&t.tagName!=='INPUT')return;if(k==='useProxy'){S.useProxy=t.checked;for(const id in EL)dropEl(id);S.dirty=true;return}if(k==='loop'){S.loop=t.checked;return}snap();if(k==='name'){P.name=t.value;$('#pname').value=t.value}else if(k==='aspect'){P.aspect=t.value;$('#selAspect').value=t.value;resizeStage();emit('aspect')}else if(k==='fps')P.fps=+t.value;else if(k==='letterbox')P.letterbox=+t.value;changed({insp:false});return}
@@ -100,9 +100,9 @@ function globalClick(e){const T=e.target;const q=s=>T.closest(s);let b;
   if(a==='sample'){closeModal();loadSample().then(()=>openWizard(WZ.style))}if(a==='importMusic'){const fi=$('#fileIn');fi.addEventListener('change',()=>setTimeout(()=>{const au=mediaList().filter(m=>m.type==='audio');if(au.length)WZ.music=au[au.length-1].id;renderWizard()},1200),{once:true});fi.click()}
   if(a==='genMusic'){b.disabled=true;b.textContent='Generating…';genMusic(100,16).then(f=>addMediaFile(f)).then(m=>{WZ.music=m.id;renderLib();renderWizard()})}return}
  if(b=q('[data-wstyle]')){WZ.style=b.dataset.wstyle;renderWizard();return}
- if(b=q('[data-xp]')){const k=b.dataset.xp;XO.preset=k;if(XP[k]){XO.short=XP[k][1];XO.vb=XP[k][2];XO.fps=P.fps}renderExport();return}
- if(b=q('[data-xact]')){const a=b.dataset.xact;if(a==='cancel')closeModal();if(a==='start')startExport();if(a==='abort'&&XR){XR.cancel=true;finishExport()}if(a==='save'&&S.lastExport)saveBlob(S.lastExport.blob,S.lastExport.name);if(a==='again')openExport();
-  if(a==='vertical'){snap();P.aspect='9:16';resizeStage();changed();emit('aspect');renderExport()}if(a==='project'){saveBlob(new Blob([JSON.stringify(P,null,1)],{type:'application/json'}),(P.name||'project').replace(/[^\w\- ]+/g,'')+'.cinematic.json')}return}
+ if(b=q('[data-xp]')){applyExportPreset(b.dataset.xp);return}
+ if(b=q('[data-xact]')){const a=b.dataset.xact;if(a==='cancel')closeModal();if(a==='start')startExport();if(a==='abort')abortExport();if(a==='save'&&S.lastExport)saveBlob(S.lastExport.blob,S.lastExport.name);if(a==='again')openExport();
+  if(a==='vertical'||a==='aspect'){snap();P.aspect=b.dataset.asp||'9:16';$('#selAspect').value=P.aspect;resizeStage();changed();emit('aspect');renderExport()}if(a==='project'){saveBlob(new Blob([JSON.stringify(P,null,1)],{type:'application/json'}),(P.name||'project').replace(/[^\w\- ]+/g,'')+'.cinematic.json')}return}
  // library
  if(b=q('[data-fav]')){const m=M[b.dataset.fav];m.fav=!m.fav;persistMedia(m);renderLib();return}
  if(b=q('[data-add]')){e.stopPropagation();const m=M[b.dataset.add];if(m)appendMedia(m);toast(`Added “${m.name}” to the timeline`);return}

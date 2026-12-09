@@ -41,19 +41,28 @@ const AE={srcs:[],nodes:[],ac0:0,t0:0};const _rev=new Map();
 function usesAE(c){const m=M[c.media];return !!(m&&m.buf&&(c.kind==='video'||c.kind==='audio'))}
 function revBuf(m){let r=_rev.get(m.id);if(r)return r;const b=m.buf;r=new AudioBuffer({numberOfChannels:b.numberOfChannels,length:b.length,sampleRate:b.sampleRate});for(let ch=0;ch<b.numberOfChannels;ch++){const s=b.getChannelData(ch),d=r.getChannelData(ch);for(let i=0,n=s.length;i<n;i++)d[i]=s[n-1-i]}_rev.set(m.id,r);return r}
 function aeStop(){for(const s of AE.srcs){try{s.stop()}catch(e){}try{s.disconnect()}catch(e){}}for(const n of AE.nodes){try{n.disconnect()}catch(e){}}AE.srcs=[];AE.nodes=[]}
-function aeChain(c){const a=c.audio,b=(type,f,g,q)=>{const n=AC.createBiquadFilter();n.type=type;n.frequency.value=f;if(g!=null)n.gain.value=g;if(q)n.Q.value=q;AE.nodes.push(n);return n};
+/* audio chain for one clip on any context (live AudioContext or OfflineAudioContext for export) */
+function aeChain(c,ctx=AC,bus=AU,store=AE.nodes){const a=c.audio,b=(type,f,g,q)=>{const n=ctx.createBiquadFilter();n.type=type;n.frequency.value=f;if(g!=null)n.gain.value=g;if(q)n.Q.value=q;store.push(n);return n};
  const hp=b('highpass',a.enhance||a.denoise?90:20),lo=b('lowshelf',220,a.eqL||0),mid=b('peaking',a.enhance?3000:1800,(a.eqM||0)+(a.enhance?3.5:0),.9),hi=b('highshelf',6000,a.eqH||0),lp=b('lowpass',a.denoise?9000:20000);
- const cmp=AC.createDynamicsCompressor();const on=a.enhance||a.comp>0;cmp.threshold.value=on?-18-(a.comp||0)*20:0;cmp.ratio.value=on?3+(a.comp||0)*5:1;const g=AC.createGain(),pan=AC.createStereoPanner();pan.pan.value=a.pan||0;
- AE.nodes.push(cmp,g,pan);hp.connect(lo);lo.connect(mid);mid.connect(hi);hi.connect(lp);lp.connect(cmp);cmp.connect(g);g.connect(pan);pan.connect(AU.master);
- if(a.reverb>0){const s=AC.createGain();s.gain.value=a.reverb;pan.connect(s);s.connect(AU.rvIn);AE.nodes.push(s)}if(a.delay>0){const s=AC.createGain();s.gain.value=a.delay;pan.connect(s);s.connect(AU.dlIn);AE.nodes.push(s)}return{input:hp,gain:g}}
+ const cmp=ctx.createDynamicsCompressor();const on=a.enhance||a.comp>0;cmp.threshold.value=on?-18-(a.comp||0)*20:0;cmp.ratio.value=on?3+(a.comp||0)*5:1;const g=ctx.createGain(),pan=ctx.createStereoPanner();pan.pan.value=a.pan||0;
+ store.push(cmp,g,pan);hp.connect(lo);lo.connect(mid);mid.connect(hi);hi.connect(lp);lp.connect(cmp);cmp.connect(g);g.connect(pan);pan.connect(bus.master);
+ if(a.reverb>0){const s=ctx.createGain();s.gain.value=a.reverb;pan.connect(s);s.connect(bus.rvIn);store.push(s)}if(a.delay>0){const s=ctx.createGain();s.gain.value=a.delay;pan.connect(s);s.connect(bus.dlIn);store.push(s)}return{input:hp,gain:g}}
+/* schedule one clip from local time l0 on a context; `when` is the context time for l0 */
+function aeScheduleClip(c,ctx,bus,when,l0,store,srcs){const m=M[c.media];const span=c.dur-l0;if(span<=.01)return;
+ const src=ctx.createBufferSource();src.buffer=c.reverse?revBuf(m):m.buf;const bd=src.buffer.duration;let off=srcTime(c,l0);if(c.reverse)off=bd-off;off=clamp(off,0,Math.max(0,bd-.001));
+ const cd=Math.max(.01,Math.abs(srcAdv(c,c.dur)-srcAdv(c,l0)));
+ if(c.ramp&&c.ramp.length>1){const n=Math.max(2,Math.ceil(span*20)),cur=new Float32Array(n);for(let i=0;i<n;i++)cur[i]=clamp(speedAt(c,l0+span*i/(n-1)),.0625,16);src.playbackRate.setValueCurveAtTime(cur,when,span)}else src.playbackRate.value=clamp(c.speed,.0625,16);
+ const ch=aeChain(c,ctx,bus,store);src.connect(ch.input);const n=Math.max(2,Math.ceil(span*30)),vc=new Float32Array(n);for(let i=0;i<n;i++)vc[i]=Math.max(0,clipVol(c,l0+span*i/(n-1))*duckAt(c,c.start+l0+span*i/(n-1)));
+ ch.gain.gain.value=vc[0];ch.gain.gain.setValueCurveAtTime(vc,when,span);src.start(when,off,cd);src.stop(when+span+.02);srcs.push(src)}
 function aeSchedule(){aeStop();AE.ac0=0;if(!AC||!S.playing||AC.state!=='running')return;const now=AC.currentTime+.05;AE.ac0=now;AE.t0=S.time;
- for(const c of P.clips){if(!usesAE(c))continue;const tr=trackById(c.track);if(!tr||tr.muted||c.audio.mute)continue;if(clipEnd(c)<=S.time+.01)continue;const m=M[c.media];
-  const l0=Math.max(0,S.time-c.start),when=now+Math.max(0,c.start-S.time),span=c.dur-l0;if(span<=.01)continue;
-  try{const src=AC.createBufferSource();src.buffer=c.reverse?revBuf(m):m.buf;const bd=src.buffer.duration;let off=srcTime(c,l0);if(c.reverse)off=bd-off;off=clamp(off,0,Math.max(0,bd-.001));
-   const cd=Math.max(.01,Math.abs(srcAdv(c,c.dur)-srcAdv(c,l0)));
-   if(c.ramp&&c.ramp.length>1){const n=Math.max(2,Math.ceil(span*20)),cur=new Float32Array(n);for(let i=0;i<n;i++)cur[i]=clamp(speedAt(c,l0+span*i/(n-1)),.0625,16);src.playbackRate.setValueCurveAtTime(cur,when,span)}else src.playbackRate.value=clamp(c.speed,.0625,16);
-   const ch=aeChain(c);src.connect(ch.input);const n=Math.max(2,Math.ceil(span*30)),vc=new Float32Array(n);for(let i=0;i<n;i++)vc[i]=Math.max(0,clipVol(c,l0+span*i/(n-1)));
-   ch.gain.gain.value=vc[0];ch.gain.gain.setValueCurveAtTime(vc,when,span);src.start(when,off,cd);src.stop(when+span+.02);AE.srcs.push(src)}catch(e){console.warn('audio schedule',e)}}}
+ for(const c of P.clips){if(!usesAE(c))continue;const tr=trackById(c.track);if(!tr||tr.muted||c.audio.mute)continue;if(clipEnd(c)<=S.time+.01)continue;
+  const l0=Math.max(0,S.time-c.start),when=now+Math.max(0,c.start-S.time);
+  try{aeScheduleClip(c,AC,AU,when,l0,AE.nodes,AE.srcs)}catch(e){console.warn('audio schedule',e)}}}
+/* music ducking under voice: a clip on a track marked "music" dips while any voice/dialogue clip plays */
+function duckAt(c,t){const tr=trackById(c.track);if(!tr||!tr.duck)return 1;let d=1;
+ for(const o of P.clips){if(o===c||o.track===c.track)continue;const ot=trackById(o.track);if(!ot||ot.kind!=='audio'&&o.kind!=='video')continue;if(ot.duck||ot.muted||!(M[o.media]&&M[o.media].hasAudio!==false))continue;if(o.kind==='video'&&!(o.audio&&o.audio.voice))continue;
+  const a=o.start-.25,b=clipEnd(o)+.35;if(t<a-.2||t>b+.2)continue;const k=t<a?(a-t)/.2:t>b?(t-b)/.2:0;d=Math.min(d,1-(1-tr.duckAmt)*(1-clamp(k,0,1)))}
+ return d}
 let _aeT=null;function aeResched(){if(!S.playing||!AC)return;clearTimeout(_aeT);_aeT=setTimeout(()=>{if(S.playing)aeSchedule()},80)}
 function drawVU(){const cv=$('#vu');if(!cv||!AU.an)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;const d=AU._vu||(AU._vu=new Float32Array(AU.an.fftSize));AU.an.getFloatTimeDomainData(d);let pk=0;for(let i=0;i<d.length;i+=2)pk=Math.max(pk,Math.abs(d[i]));
  AU.pk=Math.max(pk,(AU.pk||0)*.92);const db=20*Math.log10(AU.pk+1e-6),f=clamp((db+48)/48,0,1);x.fillStyle='#0b0c0f';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#2fc2b0');g.addColorStop(.75,'#ffc04d');g.addColorStop(1,'#ff4d43');x.fillStyle=g;x.fillRect(0,0,W*f,H)}
@@ -66,7 +75,7 @@ function play(){if(S.playing)return pause();if(!projDur()){toast('Add something 
 function pause(){S.playing=false;S.stopAt=null;aeStop();AE.ac0=0;for(const id in EL)EL[id].el.pause();updPlayBtn();S.dirty=true;drawTimeline();renderInspLive&&renderInspLive()}
 function updPlayBtn(){$('#bigPlay').innerHTML=`<svg><use href="#i-${S.playing?'pause':'play'}"/></svg>`}
 function step(n){pause();setTime(Math.round(S.time*P.fps+n)/P.fps)}
-function loop(now){const dt=Math.min(.1,(now-_last)/1000);_last=now;_frameN++;
+function loop(now){if(S.offline){requestAnimationFrame(loop);return}const dt=Math.min(.1,(now-_last)/1000);_last=now;_frameN++;
  if(S.playing){if(AE.ac0&&AC&&AC.state==='running')S.time=AE.t0+Math.max(0,AC.currentTime-AE.ac0);else S.time+=dt;const d=projDur();if(S.stopAt!=null&&S.time>=S.stopAt){S.stopAt=null;pause()}else if(S.time>=d){if(S.exporting){S.time=d;finishExport()}else if(S.loop){S.time=0;AE.t0=0;aeSchedule()}else{S.time=d;pause()}}S.dirty=true;if(_frameN%2===0)drawVU()}
  if(S.dirty){S.dirty=false;try{syncMedia(S.time);frameAll(S.time)}catch(e){console.error(e)}updTC();drawOverlay();if(S.playing||_frameN%2===0)drawTimelinePlayhead();if(S.scopesOn&&_frameN%4===0)drawScopes();if(S.exporting)exportTick()}
  if(S.playing)S.dirty=true;requestAnimationFrame(loop)}
