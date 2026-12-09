@@ -144,3 +144,6 @@ function recommendTransitions(){const c=sel1();let rec=[];const hasMusic=P.clips
  return `<div class="card2" style="margin-bottom:6px"><b class="small">Recommended for this cut</b>${rec.slice(0,2).map(([k,why])=>`<button class="li" style="margin-top:6px" data-trans="${k}">${I('trans')}<span class="grow"><b>${TRANS[k].n}</b><br><span class="small muted">${esc(why)}</span></span></button>`).join('')}</div>`}
 function autoTransition(c){const pv=prevAdj(c);if(!pv)return 'fade';const lum=x=>{const m=M[x.media];return m&&m.scene?m.scene.lum:.5};const mot=x=>{const m=M[x.media];return m&&m.scene&&m.scene.motion||0};
  const dl=Math.abs(lum(c)-lum(pv));if(dl>.25)return 'dipBlack';if(mot(c)>.12||mot(pv)>.12)return 'whip';if(c.kind==='image'&&pv.kind==='image')return 'filmDissolve';return 'cross'}
+
+/* effect-stack entries in the Effects library */
+for(const [k,d] of Object.entries(SFX))FX['s_'+k]={n:d.n,cat:'Stack · '+d.cat,d:'Adds a '+d.n.toLowerCase()+' layer to the clip’s effect stack — reorder, switch on/off and fine-tune it in Effects.',run:c=>{S.inspTab='fx';S.sel=new Set([c.id]);stackOp(c,'add',0,k)}};

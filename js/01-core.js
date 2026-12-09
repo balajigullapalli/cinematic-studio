@@ -27,7 +27,7 @@ function defFx(){return {blur:0,dirBlur:0,dirAngle:0,ca:0,glitch:0,vhs:0,distort
 function defAnim(){return {in:{type:'none',dur:.6},out:{type:'none',dur:.6},loop:{type:'none',speed:1}}}
 function defAudio(){return {vol:1,pan:0,fadeIn:0,fadeOut:0,eqL:0,eqM:0,eqH:0,reverb:0,delay:0,comp:0,enhance:false,denoise:false,mute:false}}
 function mkClip(o){const c=Object.assign({id:uid(),track:'V1',kind:'video',media:null,start:0,dur:3,in:0,speed:1,reverse:false,ramp:null,
- tf:{x:0,y:0,scale:1,rot:0,opacity:1},fit:'fit',blend:'source-over',kf:{},grade:defGrade(),fx:defFx(),audio:defAudio(),trans:null,kb:null,
+ tf:{x:0,y:0,scale:1,rot:0,opacity:1},fit:'fit',blend:'source-over',kf:{},grade:defGrade(),fx:defFx(),stack:[],audio:defAudio(),trans:null,kb:null,
  text:null,sticker:null,mask:null,behind:null,stab:null,fadeIn:0,fadeOut:0,group:null,name:'',anim:defAnim(),crop:{l:0,t:0,r:0,b:0},flipX:false,flipY:false,bgFill:null,bgColor:'#000000'},o);return c}
 function defText(o){return Object.assign({content:'Your Title',font:'Playfair Display',size:110,weight:600,spacing:0,lh:1.15,color:'#ffffff',stroke:0,strokeColor:'#000000',shadow:.35,bg:0,bgColor:'#000000',align:'center',x:.5,y:.5,anim:'fade',animOut:'fade',animDur:.9,upper:false,italic:false,sub:'',subSize:.4,line:false},o)}
 

@@ -277,3 +277,11 @@ button.big{padding:10px 16px;font-size:14px}
 #tpick .tpctl{border-top:1px solid var(--line)}#tpick .tpctl select{max-width:120px}
 #tpick .tpwarn{margin:0 14px 6px;padding:8px 10px;border-radius:8px;background:rgba(255,170,40,.1);border:1px solid rgba(255,170,40,.35);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #tpick .seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}#tpick .seg button{border:0;border-radius:0}#tpick .seg button.on{background:var(--acc,#6cf);color:#000}
+
+.stk{display:flex;flex-direction:column;gap:6px}
+.stkI{border:1px solid var(--line2);border-radius:10px;background:rgba(255,255,255,.02)}
+.stkI.off{opacity:.55}
+.stkH{display:flex;align-items:center;gap:4px;padding:6px 8px}.stkH b{cursor:pointer;font-size:12px}
+.stkH .grip{cursor:grab;color:var(--mut,#889);font-size:11px;letter-spacing:-2px}
+.stkH .mini{min-width:24px;height:24px;padding:0 6px}
+.stkB{padding:4px 8px 8px;border-top:1px solid var(--line)}

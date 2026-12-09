@@ -65,6 +65,7 @@ function drawClipLayer(c,t,bypass){const L=layer(),x=L.getContext('2d'),k=L.widt
  if(!bypass&&U.halation>0){x.globalCompositeOperation='screen';x.globalAlpha=alpha*Math.min(1,U.halation);x.filter=`contrast(2.2) brightness(.7) blur(${9*k}px) sepia(1) saturate(6) hue-rotate(-28deg)`;blit(x,-dw/2,-dh/2,dw,dh)}
  x.restore();x.filter='none';x.globalCompositeOperation='source-over';
  if(!bypass)drawOverlays(x,c,t,l,k);
+ if(!bypass&&!S.fxBypass&&c.stack&&c.stack.length)applyStack(L,c,t);
  if(c.mask&&c.mask.role!=='subject'&&!bypass){x.save();x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation=c.mask.invert?'destination-out':'destination-in';drawMaskShape(x,c,l,L.width,L.height);x.restore()}
  return L}
 

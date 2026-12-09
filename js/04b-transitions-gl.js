@@ -52,7 +52,7 @@ vec4 disc(sampler2D T,vec2 q,float r){vec4 s=vec4(0.);float w=0.;for(int i=0;i<4
       cv = document.createElement('canvas'); gl = cv.getContext('webgl', { premultipliedAlpha: false, preserveDrawingBuffer: true, antialias: false });
       if (!gl) return (ok = false);
       vb = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-      for (const n of ['A', 'B', 'M']) { const t = tex[n] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); }
+      for (const n of ['A', 'B', 'M', 'L']) { const t = tex[n] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); }
       ok = true;
     } catch (e) { ok = false; }
     return ok;
@@ -62,14 +62,14 @@ vec4 disc(sampler2D T,vec2 q,float r){vec4 s=vec4(0.);float w=0.;for(int i=0;i<4
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(name + ': ' + gl.getShaderInfoLog(o)); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, HEAD + FS[name])); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error(name + ' link');
-    const U = {}; for (const u of ['A', 'B', 'M', 'p', 'amt', 'seed', 'hasM', 'sub', 'res', 'dir', 'step2']) U[u] = gl.getUniformLocation(pr, u);
+    const U = {}; for (const u of ['A', 'B', 'M', 'p', 'amt', 'seed', 'hasM', 'sub', 'res', 'dir', 'step2', 'u1', 'u2', 'u3', 'u4', 'mixv', 'time', 'c1', 'c2', 'L', 'lutN']) U[u] = gl.getUniformLocation(pr, u);
     return (progs[name] = { pr, U, loc: gl.getAttribLocation(pr, 'q') });
   }
-  function up(name, img) { gl.activeTexture(gl.TEXTURE0 + ({ A: 0, B: 1, M: 2 })[name]); gl.bindTexture(gl.TEXTURE_2D, tex[name]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); }
+  function up(name, img) { gl.activeTexture(gl.TEXTURE0 + ({ A: 0, B: 1, M: 2, L: 3 })[name]); gl.bindTexture(gl.TEXTURE_2D, tex[name]); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); }
   function draw(pg, W, H, set) {
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     gl.viewport(0, 0, W, H); gl.useProgram(pg.pr); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.enableVertexAttribArray(pg.loc); gl.vertexAttribPointer(pg.loc, 2, gl.FLOAT, false, 0, 0);
-    gl.uniform1i(pg.U.A, 0); gl.uniform1i(pg.U.B, 1); gl.uniform1i(pg.U.M, 2); set(pg.U); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    gl.uniform1i(pg.U.A, 0); gl.uniform1i(pg.U.B, 1); gl.uniform1i(pg.U.M, 2); if (pg.U.L) gl.uniform1i(pg.U.L, 3); set(pg.U); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   /* run a shader transition; returns the GL canvas (draw it immediately) or null */
   function run(name, A, B, p, o) {
@@ -93,5 +93,21 @@ vec4 disc(sampler2D T,vec2 q,float r){vec4 s=vec4(0.);float w=0.;for(int i=0;i<4
     up('A', cv); draw(pg, W, H, U => gl.uniform2f(U.step2, 0, s / H));
     ox.clearRect(0, 0, W, H); ox.drawImage(cv, 0, 0); return out;
   }
-  return { run, blur, init, names: Object.keys(FS).filter(n => n !== 'blur') };
+  /* single-image filter shaders for the effect stack */
+  const FHEAD = 'uniform float u1,u2,u3,u4,mixv,time,lutN;uniform vec3 c1,c2;uniform sampler2D L;\n';
+  function register(name, src) { FS[name] = FHEAD + src; delete progs[name]; }
+  let lutKey = null;
+  function bakeLut(id) { if (id === lutKey) return true; const Lt = LUTS[id]; if (!Lt) return false; const N = Lt.size, d = new Uint8Array(N * N * N * 4);
+    for (let b = 0; b < N; b++) for (let g = 0; g < N; g++) for (let r = 0; r < N; r++) { const i = (b * N * N + g * N + r) * 3, o = (g * N * N + b * N + r) * 4; d[o] = clamp(Lt.data[i] * 255, 0, 255); d[o + 1] = clamp(Lt.data[i + 1] * 255, 0, 255); d[o + 2] = clamp(Lt.data[i + 2] * 255, 0, 255); d[o + 3] = 255; }
+    gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tex.L); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, N * N, N, 0, gl.RGBA, gl.UNSIGNED_BYTE, d); lutKey = id; return true; }
+  const fbuf = [];
+  function filter(name, img, u, key = 0) {
+    if (!init() || !FS[name]) return null; const W = img.width, H = img.height, pg = prog(name);
+    up('A', img); if (u.lut && !bakeLut(u.lut)) return null;
+    draw(pg, W, H, U => { gl.uniform2f(U.res, W, H); gl.uniform1f(U.u1, u.u1 || 0); gl.uniform1f(U.u2, u.u2 || 0); gl.uniform1f(U.u3, u.u3 || 0); gl.uniform1f(U.u4, u.u4 || 0); gl.uniform1f(U.mixv, u.mix ?? 1); gl.uniform1f(U.time, u.time || 0);
+      const a = u.c1 || [1, 1, 1], b = u.c2 || [0, 0, 0]; gl.uniform3f(U.c1, a[0], a[1], a[2]); gl.uniform3f(U.c2, b[0], b[1], b[2]); if (u.lut) gl.uniform1f(U.lutN, LUTS[u.lut].size); });
+    const out = fbuf[key] || (fbuf[key] = document.createElement('canvas')); if (out.width !== W || out.height !== H) { out.width = W; out.height = H; }
+    const ox = out.getContext('2d'); ox.clearRect(0, 0, W, H); ox.drawImage(cv, 0, 0); return out;
+  }
+  return { run, blur, init, register, filter, names: Object.keys(FS).filter(n => n !== 'blur') };
 })();
