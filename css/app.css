@@ -309,3 +309,4 @@ input[type=range]{accent-color:#3ddcff}
 .stkI:hover,.acRow:hover{border-color:rgba(61,220,255,.35)}
 #tFromStart{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;flex:none}
 @media (max-width:900px){#tFromStart{font-size:0;gap:0}#tFromStart .i{font-size:13px}}
+#bNewProj{white-space:nowrap;flex:none;padding:4px 10px}

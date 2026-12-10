@@ -108,7 +108,7 @@ async function compareQuality() {
 /* ----- project menu ----- */
 function openProjectMenu() {
   openModal('Project', `<div class="lst">
-   <button class="li" data-pm="new"><span class="grow"><b>Start over (new project)</b><br><span class="small muted">Empty timeline; your imported media stays in the library. Undo brings the old timeline back.</span></span></button>
+   <button class="li" data-pm="new"><span class="grow"><b>Start over (new project)</b><br><span class="small muted">Remove the uploaded media and the timeline and begin fresh</span></span></button>
    <button class="li" data-pm="open"><span class="grow"><b>Open project…</b><br><span class="small muted">.cinematic.json, .cinematic.zip package or an OpenTimelineIO .otio timeline</span></span></button>
    <button class="li" data-pm="json"><span class="grow"><b>Save project file (.cinematic.json)</b><br><span class="small muted">Timeline and settings; media relinks by file name</span></span></button>
    <button class="li" data-pm="zip"><span class="grow"><b>Save project package (.cinematic.zip)</b><br><span class="small muted">Timeline + every original media file + LUTs, uncompressed — open it on any computer</span></span></button>
@@ -137,7 +137,18 @@ function fitDuration(target) {
 
 function playFromStart() { closeTP && closeTP(); pause(); setTime(0); play(); }
 function startOver() {
-  if (!P.clips.length) return toast('The timeline is already empty.');
-  openModal('Start over?', `<p>This clears the timeline (${P.clips.length} clips) and starts a new, empty project. Your imported photos, videos and music stay in the library, nothing is deleted from your computer, and <b>Undo</b> brings the old timeline back.</p>`, '<button data-so="no">Cancel</button><button class="pri" data-so="yes">Start over</button>');
-  $('#mFoot').onclick = e => { const b = e.target.closest('[data-so]'); if (!b) return; closeModal(); if (b.dataset.so !== 'yes') return; recoverySnapshot(true); snap(); const keep = { aspect: P.aspect, w: P.w, h: P.h, fps: P.fps }; P = Object.assign(newProject(), keep); afterProjectLoad(); S.sel = new Set(); setTime(0); changed(); toast('New project started — the old one is in Undo and in Recovery snapshots.', 5000); };
+  const nm = Object.keys(M).length;
+  if (!P.clips.length && !nm) return toast('Already empty — import some media to begin.');
+  openModal('Start a new project?', `<p>This removes <b>${nm} uploaded file${nm === 1 ? '' : 's'}</b> and <b>${P.clips.length} clip${P.clips.length === 1 ? '' : 's'}</b> from the studio so you can begin fresh.</p><p class="small muted">Your original files on your computer or phone are not touched. Want to keep this edit? Use <b>Save project package</b> in the Project menu first.</p>`,
+    '<button data-so="no">Cancel</button><button data-so="timeline">Clear timeline only</button><button class="pri" data-so="all">Remove everything & start new</button>');
+  $('#mFoot').onclick = e => { const b = e.target.closest('[data-so]'); if (!b) return; const a = b.dataset.so; closeModal(); if (a === 'no') return;
+    pause(); const keep = { aspect: P.aspect, w: P.w, h: P.h, fps: P.fps };
+    if (a === 'all') {
+      for (const id in EL) { try { EL[id].el.pause(); EL[id].el.removeAttribute('src'); EL[id].el.load(); } catch (e) { } delete EL[id]; }
+      for (const id of Object.keys(M)) { const m = M[id]; try { m.url && URL.revokeObjectURL(m.url); } catch (e) { } delete M[id]; try { DB.del('media', id); } catch (e) { } }
+      H.u.length = 0; H.r.length = 0; H_META.length = 0; if (typeof updHistBtns === 'function') updHistBtns();
+      P = Object.assign(newProject(), keep); P.clips = []; P.markers = [];
+    } else { snap(); P = Object.assign(newProject(), keep); P.clips = []; }
+    afterProjectLoad(); S.sel = new Set(); S.libSel = null; setTime(0); changed(); renderLib();
+    toast(a === 'all' ? 'Fresh start — all uploaded media removed. Import new photos, videos or music to begin.' : 'Timeline cleared — your media is still in the library. Undo brings the timeline back.', 5000); };
 }
