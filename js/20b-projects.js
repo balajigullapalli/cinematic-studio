@@ -150,3 +150,29 @@ function resetAllEdits() {
     pause(); while (H.u.length) { H.r.push(JSON.stringify(P)); P = JSON.parse(H.u.pop()); H_META.pop(); }
     afterProjectLoad(); S.sel = new Set(); changed(); updHistBtns(); toast(`Reset — ${n} edit${n === 1 ? '' : 's'} undone. Redo brings them back.`, 4500); };
 }
+
+/* ---------- auto-place imports, remove media ---------- */
+function autoAddOn() { return LS.get('cs.autoAdd', true) !== false; }
+function autoPlace(ms) {
+  const vis = ms.filter(m => m.type === 'image' || m.type === 'video'), aud = ms.filter(m => m.type === 'audio'); if (!vis.length && !aud.length) return;
+  snap(); let tid = trackById('V1') ? 'V1' : P.tracks.find(x => x.kind === 'video').id, t = trackClips(tid).reduce((a, c) => Math.max(a, clipEnd(c)), 0), last = null;
+  for (const m of vis) { last = addClipFromMedia(m, tid, t); t = clipEnd(last); }
+  for (const m of aud) { const music = P.tracks.find(x => x.id === 'A2') || P.tracks.filter(x => x.kind === 'audio').pop(); const free = !P.clips.some(c => c.track === music.id); last = addClipFromMedia(m, free ? music.id : freeAudioTrack(0, m.dur || 1), 0); if (free) emit('music'); }
+  if (last) S.sel = new Set([last.id]); changed(); emit('arrange');
+  const parts = []; if (vis.length) parts.push(`${vis.length} photo${vis.length === 1 ? '' : 's'}/video${vis.length === 1 ? '' : 's'} on the main track`); if (aud.length) parts.push(`${aud.length} audio file${aud.length === 1 ? '' : 's'} on the music track`);
+  toast(`Added ${parts.join(' and ')}. Undo takes them off; untick “Auto-add” in Media to stop this.`, 5000);
+}
+function removeMediaAsk(ids) {
+  ids = ids.filter(id => M[id]); if (!ids.length) return; const clips = P.clips.filter(c => ids.includes(c.media)), one = ids.length === 1 ? M[ids[0]] : null;
+  openModal(one ? `Remove “${esc(one.name)}”?` : `Remove all ${ids.length} media files?`, `<p>${one ? 'This file' : 'All uploaded files'} will be removed from the studio${clips.length ? `, along with <b>${clips.length} clip${clips.length === 1 ? '' : 's'}</b> on the timeline that use ${one ? 'it' : 'them'}` : ''}. Titles, text and settings stay.</p><p class="small muted">Your original files on your computer or phone are not touched — you can import them again any time. This can’t be undone.</p>`,
+    `<button data-rmm="no">Cancel</button><button class="pri" data-rmm="yes">Remove</button>`);
+  $('#mFoot').onclick = e => { const b = e.target.closest('[data-rmm]'); if (!b) return; closeModal(); if (b.dataset.rmm !== 'yes') return; removeMedia(ids); };
+}
+function removeMedia(ids) {
+  pause(); const set = new Set(ids), n = P.clips.length; P.clips = P.clips.filter(c => !set.has(c.media));
+  for (const id of ids) { if (EL[id]) { try { EL[id].el.pause(); EL[id].el.removeAttribute('src'); EL[id].el.load(); } catch (e) { } delete EL[id]; } const m = M[id]; try { m.url && URL.revokeObjectURL(m.url); } catch (e) { } delete M[id]; try { DB.del('media', id); } catch (e) { } }
+  // history entries may refer to removed files, so they are cleared
+  H.u.length = 0; H.r.length = 0; H_META.length = 0; updHistBtns();
+  S.sel = new Set(); S.libSel = null; changed(); renderLib(); autosave(); const k = n - P.clips.length;
+  toast(`Removed ${ids.length} file${ids.length === 1 ? '' : 's'}${k ? ` and ${k} clip${k === 1 ? '' : 's'}` : ''}.`, 4000);
+}

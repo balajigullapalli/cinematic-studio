@@ -109,10 +109,10 @@ function highlight(sel){const el=typeof sel==='string'?$(sel):sel;if(!el)return;
 const EXT_TYPE={mp4:'video',mov:'video',mkv:'video',avi:'video',m4v:'video',webm:'video',mts:'video',wav:'audio',mp3:'audio',m4a:'audio',aac:'audio',flac:'audio',ogg:'audio',jpg:'image',jpeg:'image',png:'image',tif:'image',tiff:'image',raf:'image',webp:'image',heic:'image',gif:'image'};
 async function importFiles(files){files=[...files];if(!files.length)return;let n=0;const photos=[],fails=[],ok=[];
  for(const f of files){toast(`Importing ${f.name}…`,8000);try{const m=await addMediaFile(f);if(m){n++;ok.push(m);if(m.type==='image')photos.push(m)}}catch(e){fails.push([f,e])}}
- renderLib();if(n){toast(`Imported ${n} file${n>1?'s':''}. Press + on a thumbnail (or drag it) to put it on the timeline.`,4200);emit('import')}
+ renderLib();if(n){emit('import');if(!S.replaceTarget&&autoAddOn())autoPlace(ok);else toast(`Imported ${n} file${n>1?'s':''}. Press + on a thumbnail (or drag it) to put it on the timeline.`,4200)}
  if(S.replaceTarget&&ok.length){const c=clipById(S.replaceTarget),m=ok[0];S.replaceTarget=null;if(c&&((m.type==='audio')===(c.kind==='audio'))){snap();c.media=m.id;c.kind=m.type==='audio'?'audio':m.type==='image'?'image':'video';c.name=m.name;if(m.type!=='image')c.in=clamp(c.in,0,Math.max(0,m.dur-srcSpan(c)));if(typeof dropEl==='function')dropEl(c.id);changed();toast('Clip replaced — its position, length and edits are kept.')}}
  if(fails.length)importHelp(fails);
- const odd=photos.filter(m=>Math.abs(m.w/m.h-P.w/P.h)>.02);if(odd.length&&S.mode==='beginner'&&!fails.length)setTimeout(()=>framingHint(odd[0]),600)}
+if(!autoAddOn()){ const odd=photos.filter(m=>Math.abs(m.w/m.h-P.w/P.h)>.02);if(odd.length&&S.mode==='beginner'&&!fails.length)setTimeout(()=>framingHint(odd[0]),600)}}
 function importHelp(fails){const vid=fails.some(([f])=>/\.(mov|mp4|mkv|avi|mts|m4v|hevc)$/i.test(f.name)||/^video/.test(f.type));
  openModal(`${fails.length} file${fails.length>1?'s':''} couldn’t be opened`,`<ul class="small">${fails.map(([f,e])=>`<li><b>${esc(f.name)}</b> — ${esc(e.message)}</li>`).join('')}</ul>
  ${vid?`<div class="card2" style="margin-top:10px"><b>Shooting on the Fujifilm X-M5?</b><p class="small">Its highest-quality modes record <b>H.265 (HEVC) 10-bit 4:2:2</b>. Web browsers can’t decode that format (it needs a native editor like DaVinci Resolve). Your file is fine — the browser just can’t read it. Easy fixes:</p>

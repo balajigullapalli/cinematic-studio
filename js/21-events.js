@@ -11,7 +11,7 @@ function bindAll(){
  document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip]');clearTimeout(_tipT);if(!el){$('#tip').style.display='none';return}_tipT=setTimeout(()=>tipShow(el),420);const tc=e.target.closest('canvas[data-tprev]');if(tc)animTrans(tc)});
  document.addEventListener('mousedown',()=>{clearTimeout(_tipT);$('#tip').style.display='none'});
  $('#pname').addEventListener('change',e=>{snap();P.name=e.target.value||'Untitled Project';changed()});
- $('#bSave').onclick=async()=>{await autosave();toast('Project saved in this browser. Media files are kept too, so you can close and come back.')};$('#bUndo').onclick=undo;$('#bProj').onclick=openProjectMenu;$('#bReset').onclick=resetAllEdits;$('#bRedo').onclick=redo;
+ $('#bSave').onclick=async()=>{await autosave();toast('Project saved in this browser. Media files are kept too, so you can close and come back.')};$('#bUndo').onclick=undo;$('#bProj').onclick=openProjectMenu;document.addEventListener('change',e=>{if(e.target&&e.target.id==='autoAdd'){LS.set('cs.autoAdd',e.target.checked);toast(e.target.checked?'New imports will go straight onto the timeline.':'New imports stay in the library — press + to add them.')}});$('#bReset').onclick=resetAllEdits;$('#bRedo').onclick=redo;
  $$('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('#bWizard').onclick=()=>openWizard();$('#bAcademy').onclick=()=>openAcademy();$('#bAsst').onclick=()=>{const a=$('#asst');a.classList.contains('open')?a.classList.remove('open'):openAsst()};$('#asstX').onclick=()=>$('#asst').classList.remove('open');
  $('#bKeys').onclick=showKeys;$('#bTour').onclick=()=>startTour(0);$('#ehTour').onclick=()=>startTour(0);$('#libX').onclick=closeLib;$('#inspX').onclick=closeInsp;$('#bExport').onclick=openExport;$('#ehImport').onclick=()=>$('#fileIn').click();$('#ehSample').onclick=openSample;
  $('#askRow').addEventListener('submit',e=>{e.preventDefault();const q=$('#ask').value;$('#ask').value='';ask(q)});
@@ -111,7 +111,8 @@ function globalClick(e){const T=e.target;const q=s=>T.closest(s);let b;
  if(b=q('[data-beats]')){const m=M[b.dataset.beats];if(m)analyzeMedia(m);return}
  if(b=q('[data-replace]')){const c=sel1();const m=M[b.dataset.replace];if(!c||!(c.kind==='video'||c.kind==='image'||c.kind==='audio'))return toast('Select a clip on the timeline to replace');if((m.type==='audio')!==(c.kind==='audio'))return toast('Replace a video/photo with video/photo, or audio with audio');snap();c.media=m.id;c.kind=m.type==='audio'?'audio':m.type==='image'?'image':'video';c.name=m.name;if(m.type!=='image')c.in=clamp(c.in,0,Math.max(0,m.dur-srcSpan(c)));dropEl(c.id);changed();toast('Clip replaced — position, length and edits kept');return}
  if(b=q('[data-proxy]')){makeProxy(M[b.dataset.proxy]);return}
- if(b=q('[data-rmmedia]')){const id=b.dataset.rmmedia;const used=P.clips.some(c=>c.media===id);if(used)return toast('This media is used on the timeline — remove those clips first.');delete M[id];DB.del('media',id);S.libSel=null;renderLib();toast('Removed from project (your original file is untouched)');return}
+ if(b=q('[data-rmmedia]')){removeMediaAsk([b.dataset.rmmedia]);return}
+ if(b=q('#rmAllMedia')){removeMediaAsk(Object.keys(M));return}
  if(b=q('[data-closeinfo]')){S.libSel=null;renderLib();return}
  if(b=q('[data-mf]')){S.mf=b.dataset.mf;renderLib();return}if(b=q('[data-bin]')){S.bin=b.dataset.bin;renderLib();return}if(b=q('[data-newbin]')){newBin();return}
  if(q('#dropZone')){$('#fileIn').click();return}if(q('#libSample')){openSample();return}if(q('#libMontage')){openWizard('filmPhoto');WZ.sel=new Set(mediaList().filter(m=>m.type==='image').map(m=>m.id));renderWizard();return}
