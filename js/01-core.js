@@ -53,7 +53,7 @@ const H={u:[],r:[]};
 function snap(){H.u.push(JSON.stringify(P));if(H.u.length>150)H.u.shift();H.r.length=0;updHistBtns()}
 function undo(){if(!H.u.length){toast('Nothing to undo');return}H.r.push(JSON.stringify(P));P=JSON.parse(H.u.pop());afterProjectLoad();changed();toast('Undone')}
 function redo(){if(!H.r.length){toast('Nothing to redo');return}H.u.push(JSON.stringify(P));P=JSON.parse(H.r.pop());afterProjectLoad();changed();toast('Redone')}
-function updHistBtns(){const u=$('#bUndo'),r=$('#bRedo');if(u)u.disabled=!H.u.length;if(r)r.disabled=!H.r.length}
+function updHistBtns(){const u=$('#bUndo'),r=$('#bRedo'),z=$('#bReset');if(u)u.disabled=!H.u.length;if(r)r.disabled=!H.r.length;if(z)z.disabled=!H.u.length}
 let _saveT=null;
 function changed(o={}){S.dirty=true;for(const id of [...S.sel])if(!clipById(id))S.sel.delete(id);
  if(typeof drawTimeline==='function')drawTimeline();if(o.insp!==false&&typeof renderInsp==='function')renderInsp();

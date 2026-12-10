@@ -141,3 +141,12 @@ function startOver() {
   openModal('Start over?', `<p>This clears the timeline (${P.clips.length} clips) and starts a new, empty project. Your imported photos, videos and music stay in the library, nothing is deleted from your computer, and <b>Undo</b> brings the old timeline back.</p>`, '<button data-so="no">Cancel</button><button class="pri" data-so="yes">Start over</button>');
   $('#mFoot').onclick = e => { const b = e.target.closest('[data-so]'); if (!b) return; closeModal(); if (b.dataset.so !== 'yes') return; recoverySnapshot(true); snap(); const keep = { aspect: P.aspect, w: P.w, h: P.h, fps: P.fps }; P = Object.assign(newProject(), keep); afterProjectLoad(); S.sel = new Set(); setTime(0); changed(); toast('New project started — the old one is in Undo and in Recovery snapshots.', 5000); };
 }
+
+/* Reset: undo every edit of this session in one step (Redo replays them) */
+function resetAllEdits() {
+  const n = H.u.length; if (!n) return toast('Nothing to reset — no edits yet.');
+  openModal('Reset all edits?', `<p>This undoes all <b>${n} edit${n === 1 ? '' : 's'}</b> and puts the project back the way it was when you opened it. Your uploaded media stays in the library.</p><p class="small muted">Changed your mind? Press <b>Redo</b> to bring the edits back.</p>`, '<button data-rs="no">Cancel</button><button class="pri" data-rs="yes">Reset</button>');
+  $('#mFoot').onclick = e => { const b = e.target.closest('[data-rs]'); if (!b) return; closeModal(); if (b.dataset.rs !== 'yes') return;
+    pause(); while (H.u.length) { H.r.push(JSON.stringify(P)); P = JSON.parse(H.u.pop()); H_META.pop(); }
+    afterProjectLoad(); S.sel = new Set(); changed(); updHistBtns(); toast(`Reset — ${n} edit${n === 1 ? '' : 's'} undone. Redo brings them back.`, 4500); };
+}
