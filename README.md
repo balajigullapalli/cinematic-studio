@@ -58,6 +58,7 @@ Use Chrome or Edge for full WebCodecs export (H.264/H.265). Other browsers fall 
 ## Docs
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the editor is built
+- [docs/TESTING.md](docs/TESTING.md) — the 17-scenario test and its results
 - [docs/LIBRARIES.md](docs/LIBRARIES.md): which open-source technologies were evaluated, which were chosen and why
 - [docs/TESTING.md](docs/TESTING.md): the 17-scenario end-to-end test and its results
 

@@ -148,7 +148,7 @@ async def main():
         rep(15, r[0] and r[1], f"3 edits undone to the exact original ({r[0]}), redone to the exact result ({r[1]})")
 
         # 17. keyboard shortcuts
-        await pg.evaluate("closeModal();S.sel=new Set([mainClips()[0].id]);setTime(1.5);renderAll&&renderAll()")
+        await pg.evaluate("closeModal();S.sel=new Set([mainClips()[0].id]);setTime(1.5)")
         await pg.click("#stage", position={"x": 5, "y": 5}) if await pg.query_selector("#stage") else None
         res = {}
         n0 = await pg.evaluate("P.clips.length"); await pg.keyboard.press("s"); res["S split"] = await pg.evaluate("P.clips.length") == n0 + 1
