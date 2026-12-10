@@ -307,3 +307,5 @@ body{background:radial-gradient(1200px 600px at 70% -10%,rgba(143,107,255,.07),t
 input[type=range]{accent-color:#3ddcff}
 ::selection{background:rgba(61,220,255,.3)}
 .stkI:hover,.acRow:hover{border-color:rgba(61,220,255,.35)}
+#tFromStart{white-space:nowrap;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;flex:none}
+@media (max-width:900px){#tFromStart{font-size:0;gap:0}#tFromStart .i{font-size:13px}}

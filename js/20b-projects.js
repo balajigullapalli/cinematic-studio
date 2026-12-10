@@ -108,6 +108,7 @@ async function compareQuality() {
 /* ----- project menu ----- */
 function openProjectMenu() {
   openModal('Project', `<div class="lst">
+   <button class="li" data-pm="new"><span class="grow"><b>Start over (new project)</b><br><span class="small muted">Empty timeline; your imported media stays in the library. Undo brings the old timeline back.</span></span></button>
    <button class="li" data-pm="open"><span class="grow"><b>Open project…</b><br><span class="small muted">.cinematic.json, .cinematic.zip package or an OpenTimelineIO .otio timeline</span></span></button>
    <button class="li" data-pm="json"><span class="grow"><b>Save project file (.cinematic.json)</b><br><span class="small muted">Timeline and settings; media relinks by file name</span></span></button>
    <button class="li" data-pm="zip"><span class="grow"><b>Save project package (.cinematic.zip)</b><br><span class="small muted">Timeline + every original media file + LUTs, uncompressed — open it on any computer</span></span></button>
@@ -119,7 +120,7 @@ function openProjectMenu() {
    <button class="li" data-pm="rec"><span class="grow"><b>Recovery snapshots</b><br><span class="small muted">Automatic backups every 2 minutes</span></span></button>
    <button class="li" data-pm="cmp"><span class="grow"><b>Compare preview vs export quality</b></span></button></div>`, '<button data-pm="close">Close</button>');
   const h = e => { const b = e.target.closest('[data-pm]'); if (!b) return; const a = b.dataset.pm; if (a !== 'json' && a !== 'srt') closeModal();
-    ({ open: pickProject, json: saveProjectJson, zip: saveProjectPackage, otio: exportOtio, edl: exportEdl, srt: () => exportSubs('srt'), hist: openHistory, rec: openRecovery, cmp: compareQuality, len: () => { const v = prompt('New length of the main track in seconds (e.g. 15, 30, 60):', '30'); if (v) fitDuration(parseFloat(v)); }, close: () => { } })[a](); };
+    ({ new: startOver, open: pickProject, json: saveProjectJson, zip: saveProjectPackage, otio: exportOtio, edl: exportEdl, srt: () => exportSubs('srt'), hist: openHistory, rec: openRecovery, cmp: compareQuality, len: () => { const v = prompt('New length of the main track in seconds (e.g. 15, 30, 60):', '30'); if (v) fitDuration(parseFloat(v)); }, close: () => { } })[a](); };
   $('#mBody').onclick = h; $('#mFoot').onclick = h;
 }
 
@@ -132,4 +133,11 @@ function fitDuration(target) {
   // move linked clips (titles, overlays) proportionally with the shot they sat on
   for (const c of P.clips) { if (c.track === 'V1' || trackById(c.track).kind === 'audio') continue; const i = old.findIndex(([a, b]) => c.start >= a - 1e-3 && c.start < b); if (i < 0) continue; const rel = (c.start - old[i][0]) / (old[i][1] - old[i][0]); c.start = v1[i].start + rel * v1[i].dur; c.dur = Math.min(c.dur, Math.max(.5, c.dur * k)); }
   changed(); const got = t - v1[0].start; toast(`Main track is now ${got.toFixed(1)} s${Math.abs(got - target) > .5 ? ' (videos can’t stretch past their footage)' : ''}. Music stays as is — Undo reverts.`, 5000);
+}
+
+function playFromStart() { closeTP && closeTP(); pause(); setTime(0); play(); }
+function startOver() {
+  if (!P.clips.length) return toast('The timeline is already empty.');
+  openModal('Start over?', `<p>This clears the timeline (${P.clips.length} clips) and starts a new, empty project. Your imported photos, videos and music stay in the library, nothing is deleted from your computer, and <b>Undo</b> brings the old timeline back.</p>`, '<button data-so="no">Cancel</button><button class="pri" data-so="yes">Start over</button>');
+  $('#mFoot').onclick = e => { const b = e.target.closest('[data-so]'); if (!b) return; closeModal(); if (b.dataset.so !== 'yes') return; recoverySnapshot(true); snap(); const keep = { aspect: P.aspect, w: P.w, h: P.h, fps: P.fps }; P = Object.assign(newProject(), keep); afterProjectLoad(); S.sel = new Set(); setTime(0); changed(); toast('New project started — the old one is in Undo and in Recovery snapshots.', 5000); };
 }
