@@ -11,7 +11,7 @@ function bindAll(){
  document.addEventListener('mouseover',e=>{const el=e.target.closest('[data-tip]');clearTimeout(_tipT);if(!el){$('#tip').style.display='none';return}_tipT=setTimeout(()=>tipShow(el),420);const tc=e.target.closest('canvas[data-tprev]');if(tc)animTrans(tc)});
  document.addEventListener('mousedown',()=>{clearTimeout(_tipT);$('#tip').style.display='none'});
  $('#pname').addEventListener('change',e=>{snap();P.name=e.target.value||'Untitled Project';changed()});
- $('#bSave').onclick=async()=>{await autosave();toast('Project saved in this browser. Media files are kept too, so you can close and come back.')};$('#bUndo').onclick=undo;$('#bProj').onclick=openProjectMenu;$('#bNewProj').onclick=startOver;$('#bRedo').onclick=redo;
+ $('#bSave').onclick=async()=>{await autosave();toast('Project saved in this browser. Media files are kept too, so you can close and come back.')};$('#bUndo').onclick=undo;$('#bProj').onclick=openProjectMenu;$('#bRedo').onclick=redo;
  $$('#modeSeg button').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));$('#bWizard').onclick=()=>openWizard();$('#bAcademy').onclick=()=>openAcademy();$('#bAsst').onclick=()=>{const a=$('#asst');a.classList.contains('open')?a.classList.remove('open'):openAsst()};$('#asstX').onclick=()=>$('#asst').classList.remove('open');
  $('#bKeys').onclick=showKeys;$('#bTour').onclick=()=>startTour(0);$('#ehTour').onclick=()=>startTour(0);$('#libX').onclick=closeLib;$('#inspX').onclick=closeInsp;$('#bExport').onclick=openExport;$('#ehImport').onclick=()=>$('#fileIn').click();$('#ehSample').onclick=openSample;
  $('#askRow').addEventListener('submit',e=>{e.preventDefault();const q=$('#ask').value;$('#ask').value='';ask(q)});
