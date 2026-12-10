@@ -29,7 +29,7 @@ const PROPS={
  blur:{label:'Blur',get:c=>c.fx.blur,set:(c,v)=>c.fx.blur=v,min:0,max:40,step:.1}};
 function kfVal(c,prop,local){const k=c.kf&&c.kf[prop];const base=PROPS[prop].get(c);if(!k||!k.length)return base;if(local<=k[0].t)return k[0].v;const L=k[k.length-1];if(local>=L.t)return L.v;
  let i=0;while(local>k[i+1].t)i++;const a=k[i],b=k[i+1];const u=(local-a.t)/((b.t-a.t)||1e-6);const f=a.e==='bezier'&&a.bz?cubicBezier(...a.bz):(EASE[a.e]||EASE.linear);return lerp(a.v,b.v,f(u))}
-function evalTf(c,local){return {x:kfVal(c,'x',local),y:kfVal(c,'y',local),scale:kfVal(c,'scale',local),rot:kfVal(c,'rot',local),opacity:kfVal(c,'opacity',local)}}
+function evalTf(c,local){const v=(k,d)=>{const r=kfVal(c,k,local);return Number.isFinite(r)?r:d};return {x:v('x',0),y:v('y',0),scale:v('scale',1),rot:v('rot',0),opacity:v('opacity',1)}}
 function setKf(c,prop,local,v){c.kf[prop]=c.kf[prop]||[];const k=c.kf[prop];const f=k.find(q=>Math.abs(q.t-local)<1/60);if(f)f.v=v;else{k.push({t:local,v,e:'easeInOut'});k.sort((a,b)=>a.t-b.t)}}
 
 /* ---------- speed & source time ---------- */
