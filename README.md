@@ -4,7 +4,7 @@ An AI-assisted cinematic video editor that runs entirely in your browser. There 
 
 ## Highlights
 
-- **116 transitions**, placed per clip boundary. Every one draws real frames in preview and export: GPU shaders for the distortion, blur and lens types, Canvas 2D for the rest. The library is searchable and has categories, live thumbnails, favourites, presets, easing, direction and intensity, and duration set with a slider or a number. You can preview, replace, duplicate to the next cut, copy and paste, apply to selected cuts or to all cuts, and drag a transition onto a clip.
+- **140 transitions**, placed per clip boundary. Every one draws real frames in preview and export: GPU shaders for the distortion, blur and lens types, Canvas 2D for the rest. The library is searchable and has categories, live thumbnails, favourites, presets, easing, direction and intensity, and duration set with a slider or a number. You can preview, replace, duplicate to the next cut, copy and paste, apply to selected cuts or to all cuts, and drag a transition onto a clip.
 - **Ripple / Overwrite modes.** When a transition needs more footage than a clip has, Overwrite holds the last frame and nothing moves. Ripple trims the clip and closes the gap, and shows you the timeline changes before applying them. No media is ever deleted.
 - **Auto Cinematic** has three modes: Auto, Smart Recommendations and Manual. It also has three intensities: Subtle, Balanced and Dramatic.
   - It analyses each clip's exposure, contrast, colour palette, warmth, composition, main subject, scene type (landscape, portrait, architecture, people, nature, urban, night), motion and in-video scene cuts. It also analyses the beats and drops in your music.

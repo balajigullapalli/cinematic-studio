@@ -8,7 +8,7 @@
 - a 120 BPM music track
 - a sync clip with a single white flash frame and a 1 kHz beep, both at exactly 2.0 s
 
-The exported files are checked with `ffprobe`/`ffmpeg`. `tests/trans_all.py` renders all 116 transitions at three points each and makes a contact sheet.
+The exported files are checked with `ffprobe`/`ffmpeg`. `tests/trans_all.py` renders all 140 transitions at three points each and makes a contact sheet.
 
 Last run: 10 Dec 2026, 17/17 passed.
 
