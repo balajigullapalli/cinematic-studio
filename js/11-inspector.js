@@ -14,7 +14,7 @@ function tabsFor(c){if(!c)return[['project','Project']];if(c.kind==='text')retur
 function renderInsp(){const c=sel1();const tabs=tabsFor(c);if(!tabs.some(t=>t[0]===S.inspTab))S.inspTab=tabs[0][0];
  $('#itabs').innerHTML=tabs.map(([k,n])=>`<button data-itab="${k}" class="${S.inspTab===k?'on':''}">${n}</button>`).join('')+(c&&selClips().length>1?`<span class="badge2" style="align-self:center;margin-left:auto">${selClips().length} selected</span>`:'');
  const B=$('#ibody');const st=B.scrollTop;let h='';try{h=c?INSP[S.inspTab](c):INSP.project()}catch(e){console.error(e);h='<p class="muted">—</p>'}B.innerHTML=h;B.scrollTop=st;S.scopesOn=!!$('#scW');
- drawWheels();drawCurveEd();drawRampEd();drawKfEd();if(S.libTab==='trans'||S.libTab==='color')renderLib();if(typeof renderEbar==='function')renderEbar();if(!c)closeInsp()}
+ drawWheels();drawCurveEd();drawRampEd();drawKfEd();if(S.libTab==='trans'||S.libTab==='color')renderLib();if(typeof renderEbar==='function')renderEbar();if(!c)closeInsp();const dc=document.querySelector('#ibody canvas[data-demo]');if(dc&&typeof animTrans==='function')animTrans(dc)}
 function renderInspLive(){const c=sel1();if(!c||S._editing)return;if(Object.keys(c.kf).some(k=>c.kf[k].length)||S.inspTab==='mask')renderInsp()}
 const INSP={
  project(){const ms=mediaList();return `<div class="beg">Nothing selected. Click a clip on the timeline to edit it — its controls appear here. New here? Open the <b>Academy</b> or press <b>Create Cinematic Edit</b>.</div>`+
@@ -113,8 +113,8 @@ function drawKfEd(){const cv=$('#kfEd');if(!cv)return;const c=sel1();if(!c)retur
  let lo=Infinity,hi=-Infinity;for(let i=0;i<=60;i++){const v=kfVal(c,S.kfProp,c.dur*i/60);lo=Math.min(lo,v);hi=Math.max(hi,v)}if(hi-lo<1e-6){lo-=1;hi+=1}const pad=(hi-lo)*.15;lo-=pad;hi+=pad;
  const X=t=>t/c.dur*(W-20)+10,Y=v=>H-10-(v-lo)/(hi-lo)*(H-20);x.strokeStyle='#22262f';for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W,H*i/4);x.stroke()}
  x.strokeStyle='#ffc04d';x.lineWidth=2;x.beginPath();for(let i=0;i<=200;i++){const t=c.dur*i/200;const v=kfVal(c,S.kfProp,t);i?x.lineTo(X(t),Y(v)):x.moveTo(X(t),Y(v))}x.stroke();
- k.forEach((q,i)=>{x.save();x.translate(X(q.t),Y(q.v));x.rotate(Math.PI/4);x.fillStyle=i===(S.kfSel|0)?'#ff4d43':'#ffc04d';x.fillRect(-6,-6,12,12);x.restore()});
- const pl=S.time-c.start;if(pl>=0&&pl<=c.dur){x.strokeStyle='#ff4d43';x.lineWidth=1;x.beginPath();x.moveTo(X(pl),0);x.lineTo(X(pl),H);x.stroke()}
+ k.forEach((q,i)=>{x.save();x.translate(X(q.t),Y(q.v));x.rotate(Math.PI/4);x.fillStyle=i===(S.kfSel|0)?'#3ddcff':'#ffc04d';x.fillRect(-6,-6,12,12);x.restore()});
+ const pl=S.time-c.start;if(pl>=0&&pl<=c.dur){x.strokeStyle='#3ddcff';x.lineWidth=1;x.beginPath();x.moveTo(X(pl),0);x.lineTo(X(pl),H);x.stroke()}
  x.fillStyle='#8a90a0';x.font='20px Inter';x.fillText(`${pr.label}: ${fmtV(hi)}`,14,26);x.fillText(fmtV(lo),14,H-14);cv._map={X,Y,lo,hi,W,H}}
 
 /* ---------- colour wheels ---------- */
@@ -139,7 +139,7 @@ const rY=(v,H)=>H-14-(Math.log(v)-Math.log(.1))/(Math.log(8)-Math.log(.1))*(H-28
 function drawRampEd(){const cv=$('#rampEd');if(!cv)return;const c=sel1();if(!c)return;const x=cv.getContext('2d'),W=cv.width,H=cv.height;x.fillStyle='#0d0f13';x.fillRect(0,0,W,H);x.font='18px Inter';
  for(const v of[.25,.5,1,2,4]){const y=rY(v,H);x.strokeStyle=v===1?'#3a3f4b':'#1e222a';x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();x.fillStyle='#5b6170';x.fillText(v+'×',6,y-4)}
  x.strokeStyle='#2fc2b0';x.lineWidth=2.5;x.beginPath();for(let i=0;i<=W;i+=3){const v=speedAt(c,i/W*c.dur);const y=rY(v,H);i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke();
- if(c.ramp)for(const p of c.ramp){x.fillStyle='#fff';x.beginPath();x.arc(p[0]*W,rY(p[1],H),8,0,7);x.fill()}const pl=(S.time-c.start)/c.dur;if(pl>=0&&pl<=1){x.strokeStyle='#ff4d43';x.lineWidth=1;x.beginPath();x.moveTo(pl*W,0);x.lineTo(pl*W,H);x.stroke()}}
+ if(c.ramp)for(const p of c.ramp){x.fillStyle='#fff';x.beginPath();x.arc(p[0]*W,rY(p[1],H),8,0,7);x.fill()}const pl=(S.time-c.start)/c.dur;if(pl>=0&&pl<=1){x.strokeStyle='#3ddcff';x.lineWidth=1;x.beginPath();x.moveTo(pl*W,0);x.lineTo(pl*W,H);x.stroke()}}
 function setSpeed(c,v){const span=srcSpan(c);const nd=span/v;const d=nd-c.dur;const end=clipEnd(c);c.speed=v;c.ramp=null;if(d)for(const o of P.clips)if(o.track===c.track&&o!==c&&o.start>=end-1e-4)o.start+=d;c.dur=nd}
 function edPtr(cv,e,type){const c=sel1();if(!c)return;const r=cv.getBoundingClientRect();const sx=cv.width/r.width,sy=cv.height/r.height;const px=(e.clientX-r.left)*sx,py=(e.clientY-r.top)*sy;const W=cv.width,H=cv.height;
  if(type==='curve'){const ch=S.curveCh||'m';const pts=c.grade.curves[ch];const near=pts.findIndex(p=>Math.hypot(p[0]*W-px,(1-p[1])*H-py)<14);if(e.type==='dblclick'){if(near>=0&&(ch.startsWith('h')||(near>0&&near<pts.length-1))){snap();pts.splice(near,1);S.dirty=true;drawCurveEd()}return}
